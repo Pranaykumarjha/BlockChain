@@ -1,7 +1,7 @@
 {
-  "name": "fake-product-identification",
+  "name": "blockchain-certificate-verification",
   "version": "1.0.0",
-  "description": "project on blockchain",
+  "description": "Blockchain-based certificate verification system",
   "main": "index.js",
   "scripts": {
     "dev": "lite-server",

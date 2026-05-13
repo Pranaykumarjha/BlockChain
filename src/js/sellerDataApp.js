@@ -52,7 +52,7 @@ App = {
             App.contracts.product.deployed().then(function(instance){
 
                 productInstance=instance;
-                return productInstance.querySellersList(web3.fromAscii(manufacturerCode),{from:account});
+                return productInstance.queryStudentsList(web3.fromAscii(manufacturerCode),{from:account});
 
             }).then(function(result){
                 
