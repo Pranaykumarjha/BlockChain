@@ -3,18 +3,14 @@ App = {
     web3Provider: null,
     contracts: {},
 
-    init: async function() {
-        return await App.initWeb3();
+    init: function() {
+        return App.initWeb3();
     },
 
     initWeb3: function() {
-        if(window.web3) {
-            App.web3Provider=window.web3.currentProvider;
-        } else {
-            App.web3Provider=new Web3.proviers.HttpProvider('http://localhost:7545');
-        }
-
+        App.web3Provider = new Web3.providers.HttpProvider('http://127.0.0.1:7545');
         web3 = new Web3(App.web3Provider);
+        console.log('Using Ganache local provider');
         return App.initContract();
     },
 

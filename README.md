@@ -9,42 +9,80 @@
 - npm 7.5.1
 
 ## Other Requirements:-
-1. Any chromium based browser i.e. Chrome 
-2. Metamask browser extension
+1. Any chromium based browser i.e. Chrome
     
-## setup process 
+## Setup and Testing
 
-1. Clone the project
-```
-git clone https://github.com/A4ANK/Fake-Product-Identification.git
-```
-2. Go to the project folder, open terminal there and run following command to install required node_modules:-
-```
+### Prerequisites
+- Node.js v15.8.0 or higher
+- Truffle v5.6.7 or higher
+- Ganache v7.5.0 or higher
+- Modern web browser (Chrome recommended)
+
+### Installation & Setup
+
+1. **Install Dependencies:**
+```bash
 npm install
 ```
-3. Compile contract source files. (Compilation and deployment can be done using truffle migrate):-
-```
+
+2. **Start Ganache:**
+   - Open Ganache GUI
+   - Create new workspace or use default
+   - Ensure RPC Server is `HTTP://127.0.0.1:8545`
+   - Network ID should be `5777`
+
+3. **Compile & Deploy Contracts:**
+```bash
 truffle compile
-```
-4. Open Ganache, (to setup local blockchain)
-    - crerate new workspace
-    - add truffle-config.js  in truffle project 
-    - change port to 7545 in server settings (same as port in truffle-config.js)
-5. In chrome, open metamask 
-   - add new test network using  
-        - NETWORK ID (i.e. 5777 ,from Ganache Server settings) 
-        - RPC SERVER (i.e HTTP://127.0.0.1:8545 ,from Ganache Server settings)
-        - CHAIN CODE (i.e. 1337)
-   - import account using private key of any account from local blockchain available in Ganache.
-6. In terminal, run following commands:-
-- Run migrations to deploy contracts.
-```
-truffle migrate
+truffle migrate --reset
 ```
 
-- To start a server and it will open a homepage (index.html) file in the default browser.
+4. **Start Development Server:**
+```bash
+npm run dev
 ```
-npm run dev 
-``` 
-7. Login to metamask ,and connect the added account to local blockchain (i.e.localhost:3000)
-8. Interact with website
+
+5. **Access Application:**
+   - Open `http://localhost:3002` in browser
+   - Check browser console for connection logs
+
+### Testing the Fix
+
+1. **Check Console Logs:**
+   - ✅ "Web3 connected to Ganache successfully"
+   - ✅ "Contract deployed at address: 0x..."
+   - ✅ "Using Ganache account: 0x..."
+
+2. **Test Certificate Addition:**
+   - Go to "Add Product" page
+   - Fill all fields (Manufacturer ID, Product Name, etc.)
+   - Click "Add Certificate"
+   - Should see success alert and console logs
+
+3. **Test Certificate Issuance:**
+   - Go to "Issue to Student" or "Issue to Recruiter" pages
+   - Enter Certificate ID and recipient code
+   - Click issue button
+   - Should see success message and console logs
+
+4. **Test Certificate Verification:**
+   - Go to "Verify Products" page
+   - Enter Certificate ID and Recruiter Code
+   - Click "Verify"
+   - Should show "Valid Certificate" or "Invalid Certificate"
+
+### Troubleshooting
+
+**If transactions fail:**
+- Check Ganache is running on port 7545
+- Verify contract is deployed (check build/contracts/product.json)
+- Check browser console for detailed error messages
+- Ensure all form fields are filled
+
+**Common Issues Fixed:**
+- ❌ MetaMask dependency removed
+- ✅ Direct Ganache connection implemented
+- ✅ Enhanced error logging added
+- ✅ Contract address validation added
+- ✅ Web3 connection testing added

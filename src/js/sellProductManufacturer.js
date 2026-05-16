@@ -3,28 +3,54 @@ App = {
     web3Provider: null,
     contracts: {},
 
-    init: async function() {
-        return await App.initWeb3();
+    init: function() {
+        console.log('🚀 Initializing Certificate Issuance to Student System...');
+        return App.initWeb3();
     },
 
     initWeb3: function() {
-        if(window.web3) {
-            App.web3Provider=window.web3.currentProvider;
-        } else {
-            App.web3Provider=new Web3.proviers.HttpProvider('http://localhost:7545');
+        console.log('🔧 Setting up Web3 connection to Ganache...');
+        App.web3Provider = new Web3.providers.HttpProvider('http://127.0.0.1:7545');
+        web3 = new Web3(App.web3Provider);
+
+        // Test the connection using Web3 v0.19 compatible API
+        var connected = false;
+        if (typeof web3.isConnected === 'function') {
+            connected = web3.isConnected();
+        } else if (web3.currentProvider && typeof web3.currentProvider.isConnected === 'function') {
+            connected = web3.currentProvider.isConnected();
         }
 
-        web3 = new Web3(App.web3Provider);
-        return App.initContract();
+        if (connected) {
+            console.log('✅ Web3 connected to Ganache successfully');
+            console.log('✅ Using Ganache local provider at http://127.0.0.1:7545');
+            return App.initContract();
+        }
+
+        console.error('❌ Failed to connect to Ganache. web3.isConnected() returned false.');
+        alert('Cannot connect to Ganache. Please ensure Ganache is running on port 7545.');
     },
 
     initContract: function() {
+        console.log('📄 Loading contract artifact from product.json...');
 
-        $.getJSON('product.json',function(data){
+        $.getJSON('product.json', function(data) {
+            console.log('✅ Contract artifact loaded successfully');
+            console.log('Contract name:', data.contractName);
 
-            var productArtifact=data;
-            App.contracts.product=TruffleContract(productArtifact);
+            var productArtifact = data;
+            App.contracts.product = TruffleContract(productArtifact);
             App.contracts.product.setProvider(App.web3Provider);
+
+            // Get deployed contract address
+            App.contracts.product.deployed().then(function(instance) {
+                console.log('✅ Contract deployed at address:', instance.address);
+            }).catch(function(err) {
+                console.error('❌ Failed to get deployed contract:', err.message);
+            });
+
+        }).fail(function() {
+            console.error('❌ Failed to load product.json artifact file');
         });
 
         return App.bindEvents();
@@ -37,34 +63,85 @@ App = {
 
     registerProduct: function(event) {
         event.preventDefault();
+        console.log('🎓 Issue to Student button clicked');
 
         var productInstance;
-
         var productSN = document.getElementById('productSN').value;
         var sellerCode = document.getElementById('sellerCode').value;
- 
-        //window.ethereum.enable();
-        web3.eth.getAccounts(function(error,accounts){
 
-            if(error) {
-                console.log(error);
+        console.log('📋 Certificate ID entered:', productSN);
+        console.log('👨‍🎓 Student Code entered:', sellerCode);
+
+        if (!productSN || !sellerCode) {
+            console.warn('⚠️ Certificate ID or Student Code is missing');
+            var statusEl = document.getElementById('transactionStatus');
+            if (statusEl) {
+                statusEl.innerText = 'Please enter both Certificate ID and Student Code.';
+                statusEl.className = 'alert alert-warning';
+            }
+            return;
+        }
+
+console.log('🔄 Converting to hex - Certificate:', web3.fromAscii(productSN.trim()), 'Student:', web3.fromAscii(sellerCode.trim()));
+
+        // Check if web3 is connected
+        if (!web3 || !web3.eth) {
+            console.error('❌ Web3 not initialized');
+            var statusEl = document.getElementById('transactionStatus');
+            if (statusEl) {
+                statusEl.innerText = 'Web3 connection error.';
+                statusEl.className = 'alert alert-danger';
+            }
+            return;
+        }
+
+        web3.eth.getAccounts(function(error, accounts) {
+            if (error) {
+                console.error('❌ Error getting accounts:', error);
+                var statusEl = document.getElementById('transactionStatus');
+                if (statusEl) {
+                    statusEl.innerText = 'Failed to get blockchain accounts.';
+                    statusEl.className = 'alert alert-danger';
+                }
+                return;
             }
 
-            console.log(accounts);
-            var account=accounts[0];
-            // console.log(account);
+            if (!accounts || accounts.length === 0) {
+                console.error('❌ No accounts available');
+                var statusEl = document.getElementById('transactionStatus');
+                if (statusEl) {
+                    statusEl.innerText = 'No blockchain accounts found.';
+                    statusEl.className = 'alert alert-danger';
+                }
+                return;
+            }
 
-            App.contracts.product.deployed().then(function(instance){
-                productInstance=instance;
-                return productInstance.manufacturerSellProduct(web3.fromAscii(productSN),web3.fromAscii(sellerCode), {from:account});
-             }).then(function(result){
-                // console.log(result);
-                window.location.reload();
-                document.getElementById('sellerName').innerHTML='';
-                document.getElementById('sellerBrand').innerHTML='';
+            var account = accounts[0];
+            console.log('✅ Using Ganache account:', account);
 
-            }).catch(function(err){
-                console.log(err.message);
+            console.log('🔗 Calling contract.manufacturerSellProduct...');
+            App.contracts.product.deployed().then(function(instance) {
+                productInstance = instance;
+                console.log('📋 Contract instance address:', instance.address);
+                return productInstance.manufacturerSellProduct(
+                    web3.fromAscii(productSN.trim()),
+                    web3.fromAscii(sellerCode.trim()),
+                    { from: account });
+            }).then(function(result) {
+                console.log('✅ Transaction success:', result);
+                console.log('🎓 Certificate issued successfully to student');
+                var statusEl = document.getElementById('transactionStatus');
+                if (statusEl) {
+                    statusEl.innerText = 'Certificate issued successfully to student.';
+                    statusEl.className = 'alert alert-success';
+                }
+            }).catch(function(err) {
+                console.error('❌ Transaction failed:', err.message || err);
+                var statusEl = document.getElementById('transactionStatus');
+                if (statusEl) {
+                    statusEl.innerText = 'Transaction failed. Please check Ganache connection and try again.';
+                    statusEl.className = 'alert alert-danger';
+                }
             });
         });
     }
